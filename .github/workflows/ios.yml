@@ -1,0 +1,24 @@
+name: Build iOS IPA
+on:
+  push:
+    branches: [soft98-ios]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned IPA
+        run: |
+          APP=build/Payload/Soft98Viewer.app
+          mkdir -p "$APP"
+          xcrun --sdk iphoneos swiftc -O -target arm64-apple-ios15.0 ios/main.swift -o "$APP/Soft98Viewer"
+          cp ios/Info.plist ios/*.png "$APP/"
+          plutil -lint "$APP/Info.plist"
+          cd build && zip -qr Soft98-Viewer.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Soft98-Viewer-IPA
+          path: build/Soft98-Viewer.ipa
