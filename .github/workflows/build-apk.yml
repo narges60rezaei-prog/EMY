@@ -1,0 +1,39 @@
+name: Build APK
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Test the Flask app
+        run: |
+          pip install -r requirements.txt pytest
+          python -m pytest -q
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "8.13"
+      - name: Build APK
+        run: gradle -p android assembleDebug --stacktrace
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk GlassWave.apk
+      - uses: actions/upload-artifact@v5
+        with:
+          name: GlassWave-apk
+          path: GlassWave.apk
+          if-no-files-found: error

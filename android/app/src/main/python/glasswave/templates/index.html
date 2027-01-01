@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0816">
+  <title>GlassWave</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><i></i><i></i></div>
+  <div class="app">
+    <nav class="nav glass" id="nav" aria-label="منوی اصلی">
+      <div class="brand"><span></span>GlassWave</div>
+      <button data-view="home"><svg><use href="#i-home"/></svg>خانه</button>
+      <button data-view="library"><svg><use href="#i-library"/></svg>کتابخانه</button>
+      <button data-view="search"><svg><use href="#i-search"/></svg>جستجو</button>
+      <button data-view="favorites"><svg><use href="#i-heart"/></svg>علاقه‌مندی</button>
+    </nav>
+    <main>
+      <header>
+        <h1 id="title"></h1>
+        <button class="primary" id="import"><svg><use href="#i-plus"/></svg>افزودن آهنگ</button>
+        <input type="file" id="files" accept="audio/*,.mp3,.wav,.flac,.m4a" multiple hidden>
+      </header>
+      <div id="status" class="status" role="status" hidden></div>
+      <section id="view" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <div class="mini glass" id="mini" hidden>
+    <button class="mini-info" id="open" aria-label="باز کردن صفحه پخش">
+      <span class="art" id="mini-art"></span>
+      <span class="text"><b id="mini-title"></b><small id="mini-artist"></small></span>
+    </button>
+    <button class="icon" data-act="prev" aria-label="قبلی"><svg><use href="#i-prev"/></svg></button>
+    <button class="icon play" data-act="toggle" aria-label="پخش یا توقف"><svg><use class="play-use" href="#i-play"/></svg></button>
+    <button class="icon" data-act="next" aria-label="بعدی"><svg><use href="#i-next"/></svg></button>
+    <div class="mini-progress"><i id="mini-bar"></i></div>
+  </div>
+
+  <div class="now" id="now" role="dialog" aria-modal="true" aria-label="در حال پخش" hidden>
+    <div class="now-bg" id="now-bg"></div>
+    <div class="now-inner">
+      <div class="row spread">
+        <button class="icon" id="close" aria-label="بستن"><svg><use href="#i-down"/></svg></button>
+        <span class="muted">در حال پخش</span>
+        <button class="icon" id="now-fav" aria-label="علاقه‌مندی"><svg><use href="#i-heart"/></svg></button>
+      </div>
+      <div class="art big" id="now-art"></div>
+      <h2 id="now-title"></h2>
+      <p class="muted" id="now-artist"></p>
+      <div class="ltr">
+        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="موقعیت پخش">
+        <div class="row spread muted"><span id="time">0:00</span><span id="length">0:00</span></div>
+        <div class="row controls">
+          <button class="icon" id="shuffle" aria-label="پخش تصادفی" aria-pressed="false"><svg><use href="#i-shuffle"/></svg></button>
+          <button class="icon" data-act="prev" aria-label="قبلی"><svg><use href="#i-prev"/></svg></button>
+          <button class="icon play huge" data-act="toggle" aria-label="پخش یا توقف"><svg><use class="play-use" href="#i-play"/></svg></button>
+          <button class="icon" data-act="next" aria-label="بعدی"><svg><use href="#i-next"/></svg></button>
+          <button class="icon" id="repeat" aria-label="تکرار: خاموش"><svg><use href="#i-repeat"/></svg><em id="repeat-one" hidden>1</em></button>
+        </div>
+        <label class="row"><svg><use href="#i-volume"/></svg><input type="range" id="volume" min="0" max="100" value="100" aria-label="بلندی صدا"></label>
+      </div>
+      <div class="row options">
+        <label>سرعت
+          <select id="speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+        </label>
+        <label>تایمر خواب
+          <select id="sleep"><option value="0">خاموش</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="60">۶۰ دقیقه</option></select>
+        </label>
+      </div>
+      <div class="row tabs">
+        <button data-panel="queue" class="on">صف پخش</button>
+        <button data-panel="lyrics">متن آهنگ</button>
+      </div>
+      <div id="panel" class="glass panel"></div>
+    </div>
+  </div>
+
+  <div class="sheet-back" id="sheet" hidden>
+    <div class="sheet glass" role="menu">
+      <b id="sheet-title"></b>
+      <button data-menu="next">پخش بعد از این آهنگ</button>
+      <button data-menu="queue">افزودن به صف</button>
+      <button data-menu="delete" class="danger">حذف از کتابخانه</button>
+      <button data-menu="cancel">بستن</button>
+    </div>
+  </div>
+
+  <audio id="audio" preload="metadata"></audio>
+
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M14 5l5 15"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.500 4.500 0 018-2.800A4.500 4.500 0 0120 9c0 6-8 11-8 11z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3l4 4-4 4M21 7H8a5 5 0 00-5 5M7 21l-4-4 4-4M3 17h13a5 5 0 005-5"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9zM17 9a4 4 0 010 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01"/></symbol>
+  </svg>
+  <script src="{{ url_for('static', filename='js/player.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+</body>
+</html>
